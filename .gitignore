@@ -1,0 +1,16 @@
+# Files and directories created by pub
+.dart_tool/
+.packages
+build/
+
+# Document generated files
+doc/api/
+
+# Editor and OS files
+*.iml
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# Widget Preview related
+.widget_preview/
