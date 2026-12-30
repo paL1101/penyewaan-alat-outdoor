@@ -14,14 +14,29 @@ Aplikasi Flutter untuk mengelola inventaris penyewaan alat outdoor dan fotografi
 - Cache lokal & antrean perubahan offline menggunakan `shared_preferences`.
 - Pembedaan 3 jenis error: `NetworkException` (tidak ada jaringan), `UnauthorizedException` (sesi kedaluwarsa / HTTP 401), dan `ServerRejectedException` (data ditolak server).
 
+## Fitur Utama (G3 — Arsitektur & Kualitas)
+- State terpusat menggunakan `Provider` (`EquipmentProvider` / `ChangeNotifier`) untuk daftar alat, filter kondisi (`Semua`, `Baik`, `Cukup`, `Rusak`), total tarif alat tersedia, status loading, banner offline/error, dan antrean sinkronisasi.
+- 2 fitur perangkat terintegrasi ke alur tambah & detail alat: **Kamera/Galeri** (`image_picker`, lengkap dengan preview foto) dan **Lokasi GPS** (`geolocator`) dengan penanganan izin ditolak, dicabut, dan perangkat tidak mendukung tanpa *crash*.
+- 6 automated test bermakna (`test/g3_quality_test.dart`): 4 unit test logika dan 2 widget test.
+
 ## Struktur Folder
-- `lib/config/app_config.dart` — membaca `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari `--dart-define`.
-- `lib/models/` — model domain (`Equipment`, `CameraEquipment`, `Rental`, `exceptions`).
-- `lib/services/` — `auth_service.dart` (Auth REST), `equipment_api_service.dart` (CRUD REST) `local_storage_service.dart` (cache & antrean offline).
-- `lib/services/rental_service.dart` — sumber data inventaris di memori dan operasi tambah alat.
-- `lib/screens/` — layar `LoginScreen`, `AddEquipmentScreen`, dan `EquipmentDetailScreen`.
-- `lib/main.dart` — titik masuk aplikasi, `AuthGate`, dan layar daftar alat (`MyHomePage`).
 - `bin/main.dart` — demo konsol Dart dari tugas P02 (arsip, opsional).
+
+- `lib/config/app_config.dart` — membaca `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari `--dart-define`.
+
+- `lib/models/` — model domain (`Equipment`, `CameraEquipment`, `Rental`, `exceptions`).
+
+- `lib/providers/equipment_provider.dart` — state terpusat aplikasi (`ChangeNotifier`).
+
+- `lib/screens/` — layar `LoginScreen`, `AddEquipmentScreen`, dan `EquipmentDetailScreen`.
+
+- `lib/services/` — `auth_service.dart` (Auth REST), `equipment_api_service.dart` (CRUD REST) `local_storage_service.dart` (cache & antrean offline).
+- `lib/services/device_feature_service.dart` — wrapper aman untuk kamera/galeri dan lokasi GPS.
+- `lib/services/rental_service.dart` — sumber data inventaris di memori dan operasi tambah alat.
+
+- `lib/main.dart` — titik masuk aplikasi, `AuthGate`, dan layar daftar alat (`MyHomePage`).
+
+- `test/g3_quality_test.dart` — 4 unit test logika dan 2 widget test.
 
 ## Cara Menjalankan
 1. Buat file `.env.json` di root proyek (sudah diabaikan oleh `.gitignore`):
@@ -44,4 +59,8 @@ Aplikasi Flutter untuk mengelola inventaris penyewaan alat outdoor dan fotografi
 Memeriksa kode:
 ```bash
 flutter analyze
+```
+Menjalankan automated test:
+```bash
+flutter test
 ```

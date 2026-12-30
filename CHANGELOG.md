@@ -1,3 +1,20 @@
+## gate-3
+
+### Ringkasan Fitur
+- Pengelolaan state terpusat menggunakan `Provider` (`EquipmentProvider` / `ChangeNotifier`) untuk daftar alat, filter kondisi (`Semua`, `Baik`, `Cukup`, `Rusak`), total tarif alat tersedia, status loading, banner offline/error, dan antrean sinkronisasi.
+- 2 fitur perangkat terintegrasi ke alur tambah alat (`AddEquipmentScreen`): **Kamera/Galeri** (`image_picker`) untuk melampirkan foto kondisi alat dan **Lokasi GPS** (`geolocator`) untuk mencatat koordinat lokasi penyimpanan alat, masing-masing menangani izin ditolak, izin dicabut dari pengaturan, dan perangkat tidak mendukung tanpa crash.
+- 6 automated test bermakna (`test/g3_quality_test.dart`): 4 unit test logika (`isAvailable`, parsing `fromJson`, filter kondisi, kalkulasi `totalAvailableDailyRate`) dan 2 widget test (`AddEquipmentScreen` validasi kosong/tarif negatif dan tampilan `EquipmentDetailScreen`). Telah dibuktikan test #4 gagal (`Expected 110000, Actual 135000.0`) saat filter `isAvailable` sengaja dihapus, lalu kembali 6/6 lulus setelah dikembalikan.
+
+### Keputusan Arsitektur
+- **Yang dipilih**: `Provider` dengan `ChangeNotifier` (`EquipmentProvider`) yang menerima `EquipmentApiService` dan `LocalStorageService` melalui constructor (sehingga mudah diganti *fake service* saat unit test). `setState` yang tersisa hanya untuk state lokal satu widget (mode login/register, dropdown kondisi, feedback tombol fitur perangkat).
+- **Yang ditolak**: `BLoC` dan `Riverpod` belum dipilih untuk skala aplikasi saat ini (4 layar) karena menambah *boilerplate* dan kompleksitas struktur yang tidak sebanding dengan ukuran proyek individu.
+- **Jika aplikasi tumbuh 10× lipat**: saya akan memisahkan folder per fitur (`features/auth`, `features/equipment`, `features/rental`), memecah provider per domain (`AuthNotifier`, `EquipmentNotifier`, `RentalNotifier`), menerapkan interface repository abstrak + pagination/caching SQLite (`sqflite`), serta mempertimbangkan migrasi ke `Riverpod` agar manajemen dependency dan pembatasan *rebuild* antar fitur lebih aman.
+
+### Deklarasi AI
+- Menggunakan Gemini sebagai asisten diskusi untuk merancang `EquipmentProvider`, wrapper izin fitur perangkat (`DeviceFeatureService`), menyusun 6 test di `test/g3_quality_test.dart`, serta merapikan blok CHANGELOG. Seluruh kode diketik, dijalankan, dan diverifikasi langsung.
+- **Saran AI yang ditolak**: pada tahap G2/G3 sempat ada opsi untuk memakai SDK `supabase_flutter` atau langsung menambah kolom SQL baru (`photo_path` dan `location`) di Supabase. Saran itu **saya tolak** karena: (1) aturan G2 melarang SDK yang menyembunyikan request HTTP, dan (2) menambah kolom baru berisiko memutus kompatibilitas skema/data lama serta memperpanjang setup backend yang tidak diminta G3. Sebagai gantinya, saya tetap memakai REST `package:http` murni dan menyimpan ringkasan lokasi serta nama file foto di field `notes` yang sudah ada.
+
+
 ## gate-2
 
 ### Ringkasan Fitur
