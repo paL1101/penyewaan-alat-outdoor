@@ -35,6 +35,13 @@ class EquipmentDetailScreen extends StatelessWidget {
                 Text('Kondisi: ${equipment.condition.label}'),
                 const SizedBox(height: 8),
                 Text('Catatan: ${equipment.notes ?? 'Tidak ada catatan'}'),
+                
+                const SizedBox(height: 24),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(context, true),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Hapus alat'),
+                ),
               ],
             ),
           ),

@@ -61,12 +61,24 @@ class Equipment with Trackable {
         'notes': notes,
       };
 
+  /// Format JSON sesuai kolom tabel Supabase (`daily_rate`)
+  Map<String, dynamic> toSupabaseJson() => {
+        'id': id,
+        'name': name,
+        'daily_rate': dailyRate,
+        'condition': condition.name,
+        'notes': notes,
+      };
+
   factory Equipment.fromJson(Map<String, dynamic> json) {
+    final rate = json['daily_rate'] ?? json['dailyRate'];
     return Equipment(
       id: json['id'] as String,
       name: json['name'] as String,
-      dailyRate: (json['dailyRate'] as num).toDouble(),
-      condition: EquipmentCondition.values.byName(json['condition'] as String),
+      dailyRate: (rate as num).toDouble(),
+      condition: EquipmentCondition.values.byName(
+        (json['condition'] as String?) ?? 'good',
+      ),
       notes: json['notes'] as String?,
     );
   }
