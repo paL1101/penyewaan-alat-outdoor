@@ -1,6 +1,6 @@
 # Penyewaan Alat Outdoor (Flutter)
 
-Aplikasi Flutter untuk mengelola inventaris penyewaan alat outdoor dan fotografi (data disimpan sementara di memori selama aplikasi berjalan).
+Aplikasi Flutter untuk mengelola inventaris penyewaan alat outdoor dan fotografi menggunakan backend **Supabase REST API** (`package:http`), autentikasi aman, serta dukungan mode *offline* (cache lokal & antrean sinkronisasi).
 
 ## Fitur Utama (G1 — Fondasi)
 - Menampilkan daftar inventaris alat dari `RentalService` (`ListView.builder`).
@@ -8,14 +8,40 @@ Aplikasi Flutter untuk mengelola inventaris penyewaan alat outdoor dan fotografi
 - Membuka detail alat (`EquipmentDetailScreen`) dengan navigasi konsisten.
 - Tata letak responsif untuk ponsel potret, ponsel landscape, layar lebar/tablet (`ConstrainedBox`), dan skala teks sistem 150%.
 
+## Fitur Utama (G2 — Data & Offline)
+- Autentikasi REST (`Daftar`, `Masuk`, `Keluar`) dengan token tersimpan aman di `flutter_secure_storage` (tetap login saat aplikasi dibuka ulang).
+- CRUD inventaris alat (`GET`, `POST`, `DELETE`) lewat HTTP biasa ke `/rest/v1/equipment` tanpa SDK Supabase.
+- Cache lokal & antrean perubahan offline menggunakan `shared_preferences`.
+- Pembedaan 3 jenis error: `NetworkException` (tidak ada jaringan), `UnauthorizedException` (sesi kedaluwarsa / HTTP 401), dan `ServerRejectedException` (data ditolak server).
+
 ## Struktur Folder
+- `lib/config/app_config.dart` — membaca `SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari `--dart-define`.
 - `lib/models/` — model domain (`Equipment`, `CameraEquipment`, `Rental`, `exceptions`).
+- `lib/services/` — `auth_service.dart` (Auth REST), `equipment_api_service.dart` (CRUD REST) `local_storage_service.dart` (cache & antrean offline).
 - `lib/services/rental_service.dart` — sumber data inventaris di memori dan operasi tambah alat.
-- `lib/screens/` — layar `AddEquipmentScreen` dan `EquipmentDetailScreen`.
-- `lib/main.dart` — titik masuk aplikasi dan layar daftar alat (`MyHomePage`).
+- `lib/screens/` — layar `LoginScreen`, `AddEquipmentScreen`, dan `EquipmentDetailScreen`.
+- `lib/main.dart` — titik masuk aplikasi, `AuthGate`, dan layar daftar alat (`MyHomePage`).
 - `bin/main.dart` — demo konsol Dart dari tugas P02 (arsip, opsional).
 
 ## Cara Menjalankan
+1. Buat file `.env.json` di root proyek (sudah diabaikan oleh `.gitignore`):
+   ```json
+   {
+     "SUPABASE_URL": "https://PROJECT_ID.supabase.co",
+     "SUPABASE_ANON_KEY": "PUBLISHABLE_KEY_ANDA"
+   }
+   ```
+2. Pasang dependency dan jalankan aplikasi:
+   ```bash
+   flutter pub get
+   flutter run --dart-define-from-file=.env.json
+   ```
+   Untuk Chrome (Web), gunakan port tetap agar token dan cache tetap tersimpan saat refresh:
+   ```bash
+   flutter run -d chrome --web-port=5000 --dart-define-from-file=.env.json
+   ```
+
+Memeriksa kode:
 ```bash
-flutter pub get
-flutter run
+flutter analyze
+```
